@@ -43,6 +43,9 @@ export async function updateBusinessSettingsAction(
     defaultInitialPercentage: formData.get("defaultInitialPercentage"),
     defaultMombasaPercentage: formData.get("defaultMombasaPercentage"),
     defaultFinalPercentage: formData.get("defaultFinalPercentage"),
+    quoteValidityDays: formData.get("quoteValidityDays"),
+    quotePaymentInstructions: formData.get("quotePaymentInstructions"),
+    quoteTerms: formData.get("quoteTerms"),
     sparePartDeliverySteps: formData.get("sparePartDeliverySteps"),
   })
 
@@ -83,6 +86,14 @@ export async function updateBusinessSettingsAction(
           defaultInitialPercentage: input.defaultInitialPercentage,
           defaultMombasaPercentage: input.defaultMombasaPercentage,
           defaultFinalPercentage: input.defaultFinalPercentage,
+          quoteValidityDays: input.quoteValidityDays,
+          /**
+           * `undefined` — a request that never mentioned the field — leaves
+           * the stored value alone, exactly as with the delivery steps
+           * below. An explicit empty box arrives as `null` and clears it.
+           */
+          quotePaymentInstructions: input.quotePaymentInstructions,
+          quoteTerms: input.quoteTerms,
           /**
            * Written as the validated array, never as the raw submitted
            * string. Everything stored in this Json column therefore has the
@@ -107,6 +118,9 @@ export async function updateBusinessSettingsAction(
           defaultInitialPercentage: input.defaultInitialPercentage,
           defaultMombasaPercentage: input.defaultMombasaPercentage,
           defaultFinalPercentage: input.defaultFinalPercentage,
+          quoteValidityDays: input.quoteValidityDays ?? 14,
+          quotePaymentInstructions: input.quotePaymentInstructions ?? null,
+          quoteTerms: input.quoteTerms ?? null,
           sparePartDeliverySteps: input.sparePartDeliverySteps,
         },
       })
@@ -132,6 +146,15 @@ export async function updateBusinessSettingsAction(
               mombasa: String(input.defaultMombasaPercentage),
               final: String(input.defaultFinalPercentage),
             },
+            /**
+             * The quotation defaults are recorded as facts about their
+             * shape, not verbatim — the same judgement the delivery steps
+             * get below. Bank details in an audit row would be a second
+             * copy of them in a table nobody rotates.
+             */
+            quoteValidityDays: input.quoteValidityDays ?? "unchanged",
+            quotePaymentInstructionsSet: Boolean(input.quotePaymentInstructions),
+            quoteTermsSet: Boolean(input.quoteTerms),
             /**
              * The steps are recorded as a *count*, not verbatim.
              *

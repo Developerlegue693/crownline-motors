@@ -10,7 +10,7 @@ import type { PublicVehicleCard } from "@/lib/queries/public-vehicle.queries"
  * ── Why this closes the vehicle page ──────────────────────────────────
  * It replaced a dark call-to-action block that restated the two actions
  * already sitting above it, beside the price, and again in the pinned
- * mobile bar. A third copy of "Request this vehicle" does not make anyone
+ * mobile bar. A third copy of "Get a quote" does not make anyone
  * more likely to press it; it just makes the page end on an advert for
  * itself.
  *

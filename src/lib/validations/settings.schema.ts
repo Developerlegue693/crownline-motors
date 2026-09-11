@@ -116,12 +116,66 @@ export const sparePartDeliveryStepsSchema = z
 
 export type SparePartDeliveryStepsInput = z.infer<typeof sparePartDeliveryStepsSchema>
 
+/**
+ * How long a new quotation is offered for, in days.
+ *
+ * Bounded 1–365 to match the CHECK constraint on the column. Zero would
+ * issue quotations that are expired the moment they are sent, and an
+ * unbounded figure is a price the dealership has promised indefinitely on a
+ * business whose costs move with freight rates.
+ *
+ * Absent means "leave the stored value alone", for the same reason the
+ * delivery steps below do: this field was added to a form that already
+ * existed, and a request that never mentions it — including a crafted one —
+ * must not reset the dealership's configured validity to a default.
+ * `FormData.get` gives `null` for an absent field, and `z.coerce.number`
+ * would read that as 0, so it is mapped to `undefined` before coercion
+ * rather than after.
+ */
+const quoteValidityDaysField = z.preprocess(
+  (value) =>
+    value === null || value === undefined || (typeof value === "string" && value.trim() === "")
+      ? undefined
+      : value,
+  z.coerce
+    .number({ error: "Enter a number of days." })
+    .int("Whole days only.")
+    .min(1, "A quotation must be valid for at least one day.")
+    .max(365, "A quotation cannot be valid for more than a year.")
+    .optional()
+)
+
+/**
+ * Free text printed on every quotation.
+ *
+ * Optional, and an empty value is stored as null rather than as an empty
+ * string: "not configured" and "configured as nothing" are the same thing
+ * here, and null is what every reader already treats as absent.
+ *
+ * Length-capped because these are copied onto each quotation and printed on
+ * a PDF page — a value past this stops fitting and starts pushing the
+ * figures off the document.
+ */
+const quoteProseField = (label: string, max: number) =>
+  z.preprocess(
+    (value) => (typeof value === "string" && value.trim() === "" ? null : value),
+    z
+      .string()
+      .trim()
+      .max(max, `${label} is too long — keep it to what fits on the quotation.`)
+      .nullable()
+      .optional()
+  )
+
 export const businessSettingsSchema = z
   .object({
     whatsappNumber: whatsAppNumberField,
     defaultInitialPercentage: percentageField,
     defaultMombasaPercentage: percentageField,
     defaultFinalPercentage: percentageField,
+    quoteValidityDays: quoteValidityDaysField,
+    quotePaymentInstructions: quoteProseField("Payment instructions", 2000),
+    quoteTerms: quoteProseField("Terms", 3000),
     /**
      * Arrives from the form as one JSON string rather than as indexed field
      * names (`steps[0].title`, …).

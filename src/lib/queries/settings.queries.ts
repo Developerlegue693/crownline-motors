@@ -46,6 +46,16 @@ export interface BusinessSettingsDTO {
    * defaults.
    */
   sparePartDeliverySteps: SparePartDeliveryStep[] | null
+  /**
+   * ── Quotation defaults ──────────────────────────────────────────────
+   * What a new quotation starts from. Each is *copied* onto a quote the
+   * first time an operator prices it, never read live — so editing these
+   * cannot change the figures or the bank details on a quotation already in
+   * a customer's hands.
+   */
+  quoteValidityDays: number
+  quotePaymentInstructions: string | null
+  quoteTerms: string | null
   updatedAt: Date
 }
 
@@ -105,6 +115,9 @@ export const getBusinessSettings = cache(async (): Promise<BusinessSettingsDTO> 
     sparePartDeliverySteps: parseStoredDeliverySteps(
       settings.sparePartDeliverySteps
     ),
+    quoteValidityDays: settings.quoteValidityDays,
+    quotePaymentInstructions: settings.quotePaymentInstructions,
+    quoteTerms: settings.quoteTerms,
     updatedAt: settings.updatedAt,
   }
 })

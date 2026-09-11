@@ -12,6 +12,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/utils"
 import type { BusinessSettingsDTO } from "@/lib/queries/settings.queries"
 
@@ -54,6 +55,9 @@ export function BusinessSettingsForm({ settings }: BusinessSettingsFormProps) {
   const initialId = useId()
   const mombasaId = useId()
   const finalId = useId()
+  const validityId = useId()
+  const paymentInstructionsId = useId()
+  const termsId = useId()
 
   const fieldError = (name: string) => state.fieldErrors?.[name]?.[0]
 
@@ -202,6 +206,108 @@ export function BusinessSettingsForm({ settings }: BusinessSettingsFormProps) {
             {(totalHundredths / 100).toFixed(2)}%
             {balances ? "" : " — must be 100%"}
           </span>
+        </div>
+      </section>
+
+      {/* ── Quotation defaults ──────────────────────────────── */}
+      <section className="flex flex-col gap-5 rounded-xl border border-border bg-card p-6">
+        <div className="flex flex-col gap-1">
+          <h2 className="font-heading text-h3 font-semibold">Quotation defaults</h2>
+          <p className="max-w-2xl text-small text-muted-foreground">
+            What every new quotation starts from. Each is{" "}
+            <strong className="font-semibold text-foreground">copied onto a quote</strong>{" "}
+            the first time you price it and can be edited there, so changing
+            anything here never alters a quotation a customer is already
+            holding.
+          </p>
+        </div>
+
+        <div className="flex max-w-xs flex-col gap-2">
+          <Label htmlFor={validityId}>Valid for</Label>
+          <div className="relative">
+            <Input
+              id={validityId}
+              name="quoteValidityDays"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={365}
+              step="1"
+              required
+              className="pr-14"
+              defaultValue={settings.quoteValidityDays}
+              aria-invalid={fieldError("quoteValidityDays") ? true : undefined}
+              aria-describedby={`${validityId}-hint`}
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-small text-muted-foreground"
+            >
+              days
+            </span>
+          </div>
+          <p id={`${validityId}-hint`} className="text-small text-muted-foreground">
+            Freight rates and auction stock move, so a quotation has an end
+            date. You can extend any individual quote.
+          </p>
+          {fieldError("quoteValidityDays") ? (
+            <p className="text-small text-destructive">
+              {fieldError("quoteValidityDays")}
+            </p>
+          ) : null}
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <Label htmlFor={paymentInstructionsId}>Payment instructions</Label>
+          <Textarea
+            id={paymentInstructionsId}
+            name="quotePaymentInstructions"
+            rows={6}
+            maxLength={2000}
+            placeholder={
+              "Bank transfer\nCrownline Motors Ltd\nAccount 0000000000 — Bank name, Juba\nSWIFT: XXXXXXXX\n\nMobile money\n+211 900 000 000 (Crownline Motors)"
+            }
+            defaultValue={settings.quotePaymentInstructions ?? ""}
+            aria-invalid={fieldError("quotePaymentInstructions") ? true : undefined}
+            aria-describedby={`${paymentInstructionsId}-hint`}
+          />
+          <p
+            id={`${paymentInstructionsId}-hint`}
+            className="max-w-2xl text-small text-muted-foreground"
+          >
+            Your bank and mobile-money details, printed on every quotation PDF
+            and included in a text-only WhatsApp or email quotation. Nothing
+            here is shown anywhere on the public site — only on a quotation
+            sent to the customer it belongs to.
+          </p>
+          {fieldError("quotePaymentInstructions") ? (
+            <p className="text-small text-destructive">
+              {fieldError("quotePaymentInstructions")}
+            </p>
+          ) : null}
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <Label htmlFor={termsId}>Standard terms</Label>
+          <Textarea
+            id={termsId}
+            name="quoteTerms"
+            rows={5}
+            maxLength={3000}
+            placeholder={
+              "Prices are quoted in US dollars and are subject to the validity date above.\nShipping and clearing figures are estimates until the vessel and customs entry are confirmed."
+            }
+            defaultValue={settings.quoteTerms ?? ""}
+            aria-invalid={fieldError("quoteTerms") ? true : undefined}
+            aria-describedby={`${termsId}-hint`}
+          />
+          <p id={`${termsId}-hint`} className="max-w-2xl text-small text-muted-foreground">
+            Printed under the figures on every quotation. Keep it to what the
+            business can honour — this is the text a customer will hold you to.
+          </p>
+          {fieldError("quoteTerms") ? (
+            <p className="text-small text-destructive">{fieldError("quoteTerms")}</p>
+          ) : null}
         </div>
       </section>
 
