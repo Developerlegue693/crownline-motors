@@ -32,7 +32,9 @@ jobs:
       # src/generated/ is gitignored, so the Prisma Client does not exist in a
       # fresh checkout. This must run before typecheck/lint/build or every
       # import of the generated client fails to resolve. `generate` reads the
-      # schema only — it does not open a database connection.
+      # schema only — it does not open a database connection, and since
+      # prisma.config.ts stopped resolving DIRECT_URL eagerly it no longer
+      # needs one to be set either.
       - name: Generate Prisma Client
         run: npm run db:generate
 
@@ -48,6 +50,24 @@ jobs:
       - name: Build
         run: npm run build
         env:
+          # ── Why a placeholder database URL ──────────────────────────
+          # src/lib/prisma.ts refuses to construct a client without
+          # DATABASE_URL, and it does so when the module is first imported
+          # — so `next build` cannot even collect page data without one,
+          # regardless of whether anything queries.
+          #
+          # Nothing in the build actually connects. Every database-backed
+          # route renders dynamically (`ƒ` in the build output), and the
+          # only prerendered routes — robots.txt, sitemap.xml,
+          # /track-my-order, /spare-parts/recently-viewed — read no data.
+          # The address below is therefore never dialled; it exists to get
+          # the module past its own guard.
+          #
+          # It is deliberately a dead loopback address rather than anything
+          # resembling a real host: if a page ever does become statically
+          # generated with a query behind it, this build must fail loudly
+          # rather than quietly succeed against something unintended.
+          DATABASE_URL: postgresql://build:build@127.0.0.1:6543/build?pgbouncer=true
           # Non-secret public config. Supplied so the build produces correct
           # absolute canonical/OG URLs rather than falling back to the
           # hardcoded default in src/config/site.ts.
