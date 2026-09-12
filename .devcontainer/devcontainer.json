@@ -110,7 +110,7 @@
   // when CI validates against that lockfile.
   "onCreateCommand": "npm ci",
   "updateContentCommand": "npm ci",
-  "postCreateCommand": "npx prisma generate",
+  "postCreateCommand": "npm run db:generate",
 
   // Lets the editor attach as soon as the container exists rather than
   // blocking the UI behind the install. You may briefly see missing
