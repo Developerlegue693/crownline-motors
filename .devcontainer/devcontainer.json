@@ -116,15 +116,22 @@
   // blocking the UI behind the install. You may briefly see missing
   // types while onCreate finishes; that is a far better experience than
   // a blank screen.
-  "waitFor": "onCreateCommand",
+  "waitFor": "onCreateCommand"
 
-  // Next.js dev, the TypeScript server, ESLint, Tailwind IntelliSense and
-  // the Prisma LSP run concurrently. Two cores is where that starts to
-  // thrash; asking for four makes Codespaces refuse to start on an
-  // undersized machine rather than giving you a slow one.
-  "hostRequirements": {
-    "cpus": 4,
-    "memory": "8gb",
-    "storage": "32gb"
-  }
+  // ⚠️ There is deliberately NO `hostRequirements` block here, and that is a
+  // decision rather than an omission.
+  //
+  // A floor of `"cpus": 4` was tried and removed. It does what it says — it
+  // stops Codespaces handing you a 2-core machine — but the cost is billing,
+  // not comfort: a 4-core machine consumes FOUR core-hours per hour against
+  // the account's monthly allowance where a 2-core consumes two. It halves
+  // the number of hours the allowance buys, and when the allowance runs out
+  // GitHub stops running Codespaces and eventually deletes them. Trading
+  // "occasionally sluggish" for "stops without warning mid-session" is the
+  // wrong way round.
+  //
+  // Machine size belongs to whoever is paying for it, chosen per Codespace
+  // at creation time, where the hourly cost is visible. If this project ever
+  // genuinely cannot run on 2 cores, raise it here deliberately and say so
+  // in the README — do not let a config file quietly double someone's spend.
 }
